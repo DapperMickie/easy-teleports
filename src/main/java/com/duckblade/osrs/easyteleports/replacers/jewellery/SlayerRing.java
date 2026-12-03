@@ -19,7 +19,7 @@ public class SlayerRing implements Replacer
 	private static final String SLAYER_RING_DIALOG_HEADER = "Select an Option";
 	private static final String ETERNAL_SLAYER_RING_DIALOG_HEADER = "Select an option";
 
-	private final List<TeleportReplacement> replacements = new ArrayList<>(14);
+	private final List<TeleportReplacement> replacements = new ArrayList<>(17);
 
 	@Getter(onMethod = @__(@Override))
 	private boolean enabled = false;
@@ -47,6 +47,9 @@ public class SlayerRing implements Replacer
 		replacements.add(new TeleportReplacement("Tarn's Lair", config.replacementTarns()));
 		replacements.add(new TeleportReplacement("Teleport to Dark Beasts", config.replacementDarkBeasts()));
 		replacements.add(new TeleportReplacement("Dark Beasts", config.replacementDarkBeasts()));
+		replacements.add(new TeleportReplacement("Teleport to the Wyrmscraig Cavern", config.replacementSlayerWyrmscraig()));
+		replacements.add(new TeleportReplacement("Teleport to Wyrmscraig Cavern", config.replacementSlayerWyrmscraig()));
+		replacements.add(new TeleportReplacement("Wyrmscraig Cavern", config.replacementSlayerWyrmscraig()));
 	}
 
 	@Override
