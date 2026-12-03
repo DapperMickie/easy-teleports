@@ -232,6 +232,17 @@ public interface EasyTeleportsConfig extends Config {
         return "ME2 Caves";
     }
 
+    @ConfigItem(
+            keyName = "replacementSlayerWyrmscraig",
+            name = "Wyrmscraig Cavern",
+            description = "Replace Wyrmscraig Cavern teleport location name.",
+            section = SECTION_SLAYER_RING,
+            position = POSITION_SLAYER_RING + 6
+    )
+    default String replacementSlayerWyrmscraig() {
+        return "";
+    }
+
     // Necklace of passage
     @ConfigItem(
             section = SECTION_ENABLE_FLAGS,
