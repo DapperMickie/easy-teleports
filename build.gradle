@@ -16,6 +16,14 @@ repositories {
 def runeLiteVersion = 'latest.release'
 def pluginMainClass = 'com.duckblade.osrs.EasyTeleportsPluginTest'
 
+// run and shadowJar share testRuntimeClasspath. Keep mocks out of both.
+configurations {
+	testMocks {
+		canBeConsumed = false
+	}
+	testCompileOnly.extendsFrom(testMocks)
+}
+
 dependencies {
 	compileOnly group: 'net.runelite', name:'client', version: runeLiteVersion
 
@@ -23,6 +31,7 @@ dependencies {
 	annotationProcessor 'org.projectlombok:lombok:1.18.30'
 
 	testImplementation 'junit:junit:4.12'
+	testMocks 'org.mockito:mockito-core:5.14.2'
 	testImplementation group: 'net.runelite', name:'client', version: runeLiteVersion
 	testImplementation group: 'net.runelite', name:'jshell', version: runeLiteVersion
 }
@@ -32,6 +41,10 @@ group = 'com.duckblade.osrs'
 tasks.withType(JavaCompile).configureEach {
 	options.encoding = 'UTF-8'
 	options.release.set(11)
+}
+
+tasks.named('test') {
+	classpath += configurations.testMocks
 }
 
 tasks.register('run', JavaExec) {
