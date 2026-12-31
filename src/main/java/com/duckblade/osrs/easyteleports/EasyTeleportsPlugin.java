@@ -13,6 +13,7 @@ import com.google.inject.Provides;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
@@ -407,11 +408,8 @@ public class EasyTeleportsPlugin extends Plugin
 			List<TeleportReplacement> applicableReplacements =
 					getApplicableReplacements(r -> r.isApplicableToInventory(getItemId(menuEntry)));
 
-			clientThread.invokeLater(() -> applyReplacement(applicableReplacements,
-					menuEntry,
-					MenuEntry::getOption,
-					MenuEntry::setOption,
-					/* shadowedText = */ false));
+			clientThread.invokeLater(deferredReplacement(applicableReplacements,
+					menuEntry, MenuEntry::getOption, MenuEntry::setOption));
 			return;
 		}
 
@@ -427,11 +425,8 @@ public class EasyTeleportsPlugin extends Plugin
 			List<TeleportReplacement> applicableReplacements =
 					getApplicableReplacements(r -> r.getEquipmentSlot() == equipmentSlot);
 
-			clientThread.invokeLater(() -> applyReplacement(applicableReplacements,
-					e.getMenuEntry(),
-					MenuEntry::getOption,
-					MenuEntry::setOption,
-					/* shadowedText = */ false));
+			clientThread.invokeLater(deferredReplacement(applicableReplacements,
+					menuEntry, MenuEntry::getOption, MenuEntry::setOption));
 		}
 	}
 
@@ -602,9 +597,17 @@ public class EasyTeleportsPlugin extends Plugin
 		return configManager.getConfig(EasyTeleportsConfig.class);
 	}
 
-	private static <T> void applyReplacement(List<TeleportReplacement> replacements, T entry, Function<T, String> getter, BiConsumer<T, String> setter)
+	static <T> Runnable deferredReplacement(List<TeleportReplacement> replacements, T entry, Function<T, String> getter, BiConsumer<T, String> setter)
 	{
-		applyReplacement(replacements, entry, getter, setter, false);
+		String originalOption = getter.apply(entry);
+		return () ->
+		{
+			// PostMenuSort may have already renamed the option before the menu was sized.
+			if (Objects.equals(originalOption, getter.apply(entry)))
+			{
+				applyReplacement(replacements, entry, getter, setter, false);
+			}
+		};
 	}
 
 	private static <T> void applyReplacement(List<TeleportReplacement> replacements, T entry, Function<T, String> getter, BiConsumer<T, String> setter, boolean shadowedText)
