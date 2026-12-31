@@ -4,12 +4,9 @@ import com.duckblade.osrs.easyteleports.EasyTeleportsConfig;
 import com.duckblade.osrs.easyteleports.TeleportReplacement;
 import com.duckblade.osrs.easyteleports.replacers.Replacer;
 import com.google.common.collect.ImmutableList;
-
-import java.util.ArrayList;
 import java.util.List;
 import javax.inject.Inject;
 import javax.inject.Singleton;
-
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
@@ -17,55 +14,80 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor(onConstructor = @__(@Inject))
 public class PortalNexus implements Replacer
 {
-
-	private final List<TeleportReplacement> replacements = new ArrayList<>(24);
-
 	@Getter(onMethod = @__(@Override))
-	private boolean enabled = false;
+	private volatile List<TeleportReplacement> replacements = ImmutableList.of();
+
+	@Override
+	public boolean isEnabled()
+	{
+		return !replacements.isEmpty();
+	}
 
 	@Override
 	public void onConfigChanged(EasyTeleportsConfig config)
 	{
-		this.enabled = config.enablePortalNexus();
-		replacements.clear();
+		if (!config.enablePortalNexus())
+		{
+			replacements = ImmutableList.of();
+			return;
+		}
 
-		// Standard spellbook
-		replacements.add(new TeleportReplacement("Varrock", config.replacementPortalNexusVarrock()));
-		replacements.add(new TeleportReplacement("Lumbridge", config.replacementPortalNexusLumbridge()));
-		replacements.add(new TeleportReplacement("Falador", config.replacementPortalNexusFalador()));
-		replacements.add(new TeleportReplacement("Camelot", config.replacementPortalNexusCamelot()));
-		replacements.add(new TeleportReplacement("Ardougne", config.replacementPortalNexusArdougne()));
-		replacements.add(new TeleportReplacement("Civitas illa Fortis", config.replacementPortalNexusCivitasIllaFortis()));
-		replacements.add(new TeleportReplacement("Watchtower/Yanille", config.replacementPortalNexusWatchtower()));
-		replacements.add(new TeleportReplacement("West Ardougne", config.replacementPortalNexusWestArdougne()));
-		replacements.add(new TeleportReplacement("Marim (Ape Atoll)", config.replacementPortalNexusMarim()));
+		replacements = ImmutableList.of(
+			// Standard spellbook
+			new TeleportReplacement("Varrock", config.replacementPortalNexusVarrock()),
+			new TeleportReplacement("Grand Exchange", config.replacementPortalNexusGrandExchange()),
+			new TeleportReplacement("Lumbridge", config.replacementPortalNexusLumbridge()),
+			new TeleportReplacement("Falador", config.replacementPortalNexusFalador()),
+			new TeleportReplacement("Camelot", config.replacementPortalNexusCamelot()),
+			new TeleportReplacement("Seers' Village", config.replacementPortalNexusSeersVillage()),
+			new TeleportReplacement("Kourend Castle", config.replacementPortalNexusKourendCastle()),
+			new TeleportReplacement("Ardougne", config.replacementPortalNexusArdougne()),
+			new TeleportReplacement("Civitas illa Fortis", config.replacementPortalNexusCivitasIllaFortis()),
+			new TeleportReplacement("Watchtower", config.replacementPortalNexusWatchtower()),
+			new TeleportReplacement("Yanille", config.replacementPortalNexusYanille()),
+			new TeleportReplacement("Marim", config.replacementPortalNexusMarim()),
+			new TeleportReplacement("Trollheim", config.replacementPortalNexusTrollheim()),
+			new TeleportReplacement("Boat", config.replacementPortalNexusBoat()),
+			new TeleportReplacement("Last Boat", config.replacementPortalNexusLastBoat()),
 
-		// Ancient Magicks
-		replacements.add(new TeleportReplacement("Senntisten (Digsite)", config.replacementPortalNexusSenntisten()));
-		replacements.add(new TeleportReplacement("Kharyrll (Canifis)", config.replacementPortalNexusKharyrll()));
-		replacements.add(new TeleportReplacement("Carrallanger (Graveyard of Shadows)", config.replacementPortalNexusCarrallanger()));
-		replacements.add(new TeleportReplacement("Annakarl (Demonic Ruins)", config.replacementPortalNexusAnnakarl()));
-		replacements.add(new TeleportReplacement("Ghorrock (Frozen Waste Plateau)", config.replacementPortalNexusGhorrock()));
+			// Ancient Magicks
+			new TeleportReplacement("Paddewwa", config.replacementPortalNexusPaddewwa()),
+			new TeleportReplacement("Senntisten", config.replacementPortalNexusSenntisten()),
+			new TeleportReplacement("Kharyrll", config.replacementPortalNexusKharyrll()),
+			new TeleportReplacement("Lassar", config.replacementPortalNexusLassar()),
+			new TeleportReplacement("Dareeyak", config.replacementPortalNexusDareeyak()),
+			new TeleportReplacement("Carrallanger", config.replacementPortalNexusCarrallanger()),
+			new TeleportReplacement("Annakarl", config.replacementPortalNexusAnnakarl()),
+			new TeleportReplacement("Ghorrock", config.replacementPortalNexusGhorrock()),
 
-		// Lunar spellbook
-		replacements.add(new TeleportReplacement("Lunar Isle", config.replacementPortalNexusLunarIsle()));
-		replacements.add(new TeleportReplacement("Waterbirth Island", config.replacementPortalNexusWaterbirth()));
-		replacements.add(new TeleportReplacement("Fishing Guild", config.replacementPortalNexusFishingGuild()));
-		replacements.add(new TeleportReplacement("Catherby", config.replacementPortalNexusCatherby()));
-		replacements.add(new TeleportReplacement("Ape Atoll Dungeon", config.replacementPortalNexusApeAtollDungeon()));
+			// Lunar spellbook
+			new TeleportReplacement("Lunar Isle", config.replacementPortalNexusLunarIsle()),
+			new TeleportReplacement("Ourania", config.replacementPortalNexusOurania()),
+			new TeleportReplacement("Waterbirth Island", config.replacementPortalNexusWaterbirth()),
+			new TeleportReplacement("Barbarian Outpost", config.replacementPortalNexusBarbarianOutpost()),
+			new TeleportReplacement("Port Khazard", config.replacementPortalNexusPortKhazard()),
+			new TeleportReplacement("Fishing Guild", config.replacementPortalNexusFishingGuild()),
+			new TeleportReplacement("Catherby", config.replacementPortalNexusCatherby()),
+			new TeleportReplacement("Ice Plateau", config.replacementPortalNexusIcePlateau()),
 
-		// Arceuus spellbook
-		replacements.add(new TeleportReplacement("Harmony Island", config.replacementPortalNexusHarmonyIsland()));
-		replacements.add(new TeleportReplacement("The Forgotten Cemetery", config.replacementPortalNexusForgottenCemetery()));
-		replacements.add(new TeleportReplacement("Barrows", config.replacementPortalNexusBarrows()));
-		replacements.add(new TeleportReplacement("Troll Stronghold", config.replacementPortalNexusTrollStronghold()));
-		replacements.add(new TeleportReplacement("Weiss", config.replacementPortalNexusWeiss()));
-	}
+			// Arceuus spellbook
+			new TeleportReplacement("Arceuus Library", config.replacementPortalNexusArceuusLibrary()),
+			new TeleportReplacement("Draynor Manor", config.replacementPortalNexusDraynorManor()),
+			new TeleportReplacement("Battlefront", config.replacementPortalNexusBattlefront()),
+			new TeleportReplacement("Mind Altar", config.replacementPortalNexusMindAltar()),
+			new TeleportReplacement("Respawn", config.replacementPortalNexusRespawn()),
+			new TeleportReplacement("Salve Graveyard", config.replacementPortalNexusSalveGraveyard()),
+			new TeleportReplacement("Fenken' Castle", config.replacementPortalNexusFenkenstrainsCastle()),
+			new TeleportReplacement("West Ardougne", config.replacementPortalNexusWestArdougne()),
+			new TeleportReplacement("Harmony Island", config.replacementPortalNexusHarmonyIsland()),
+			new TeleportReplacement("Cemetery", config.replacementPortalNexusForgottenCemetery()),
+			new TeleportReplacement("Barrows", config.replacementPortalNexusBarrows()),
+			new TeleportReplacement("Ape Atoll Dungeon", config.replacementPortalNexusApeAtollDungeon()),
 
-	@Override
-	public List<TeleportReplacement> getReplacements()
-	{
-		return ImmutableList.copyOf(replacements);
+			// Salt destinations
+			new TeleportReplacement("Troll Stronghold", config.replacementPortalNexusTrollStronghold()),
+			new TeleportReplacement("Weiss", config.replacementPortalNexusWeiss())
+		);
 	}
 
 	@Override
@@ -73,5 +95,4 @@ public class PortalNexus implements Replacer
 	{
 		return true;
 	}
-
 }

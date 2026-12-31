@@ -2993,7 +2993,7 @@ public interface EasyTeleportsConfig extends Config {
 
     @ConfigSection(
             name = "Portal nexus",
-            description = "Replacement text for the Portal nexus teleport location names.",
+            description = "Custom names for the Portal nexus. Leave a field blank to keep its original name.",
             position = POSITION_PORTAL_NEXUS,
             closedByDefault = true
     )
@@ -3003,7 +3003,7 @@ public interface EasyTeleportsConfig extends Config {
     @ConfigItem(
             keyName = "replacementPortalNexusVarrock",
             name = "Varrock",
-            description = "Replace Varrock teleport location name.",
+            description = "Custom name for Varrock.",
             section = SECTION_PORTAL_NEXUS,
             position = POSITION_PORTAL_NEXUS + 1
     )
@@ -3012,11 +3012,22 @@ public interface EasyTeleportsConfig extends Config {
     }
 
     @ConfigItem(
-            keyName = "replacementPortalNexusLumbridge",
-            name = "Lumbridge",
-            description = "Replace Lumbridge teleport location name.",
+            keyName = "replacementPortalNexusGrandExchange",
+            name = "Grand Exchange",
+            description = "Custom name for Grand Exchange.",
             section = SECTION_PORTAL_NEXUS,
             position = POSITION_PORTAL_NEXUS + 2
+    )
+    default String replacementPortalNexusGrandExchange() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusLumbridge",
+            name = "Lumbridge",
+            description = "Custom name for Lumbridge.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 3
     )
     default String replacementPortalNexusLumbridge() {
         return "";
@@ -3025,9 +3036,9 @@ public interface EasyTeleportsConfig extends Config {
     @ConfigItem(
             keyName = "replacementPortalNexusFalador",
             name = "Falador",
-            description = "Replace Falador teleport location name.",
+            description = "Custom name for Falador.",
             section = SECTION_PORTAL_NEXUS,
-            position = POSITION_PORTAL_NEXUS + 3
+            position = POSITION_PORTAL_NEXUS + 4
     )
     default String replacementPortalNexusFalador() {
         return "";
@@ -3036,20 +3047,42 @@ public interface EasyTeleportsConfig extends Config {
     @ConfigItem(
             keyName = "replacementPortalNexusCamelot",
             name = "Camelot",
-            description = "Replace Camelot teleport location name.",
+            description = "Custom name for Camelot.",
             section = SECTION_PORTAL_NEXUS,
-            position = POSITION_PORTAL_NEXUS + 4
+            position = POSITION_PORTAL_NEXUS + 5
     )
     default String replacementPortalNexusCamelot() {
         return "";
     }
 
     @ConfigItem(
+            keyName = "replacementPortalNexusSeersVillage",
+            name = "Seers' Village",
+            description = "Custom name for Seers' Village.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 6
+    )
+    default String replacementPortalNexusSeersVillage() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusKourendCastle",
+            name = "Kourend Castle",
+            description = "Custom name for Kourend Castle.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 7
+    )
+    default String replacementPortalNexusKourendCastle() {
+        return "";
+    }
+
+    @ConfigItem(
             keyName = "replacementPortalNexusArdougne",
             name = "Ardougne",
-            description = "Replace Ardougne teleport location name.",
+            description = "Custom name for Ardougne.",
             section = SECTION_PORTAL_NEXUS,
-            position = POSITION_PORTAL_NEXUS + 5
+            position = POSITION_PORTAL_NEXUS + 8
     )
     default String replacementPortalNexusArdougne() {
         return "";
@@ -3058,9 +3091,9 @@ public interface EasyTeleportsConfig extends Config {
     @ConfigItem(
             keyName = "replacementPortalNexusCivitasIllaFortis",
             name = "Civitas illa Fortis",
-            description = "Replace Civitas illa Fortis teleport location name.",
+            description = "Custom name for Civitas illa Fortis.",
             section = SECTION_PORTAL_NEXUS,
-            position = POSITION_PORTAL_NEXUS + 6
+            position = POSITION_PORTAL_NEXUS + 9
     )
     default String replacementPortalNexusCivitasIllaFortis() {
         return "";
@@ -3068,44 +3101,88 @@ public interface EasyTeleportsConfig extends Config {
 
     @ConfigItem(
             keyName = "replacementPortalNexusWatchtower",
-            name = "Watchtower/Yanille",
-            description = "Replace Watchtower/Yanille teleport location name.",
+            name = "Watchtower",
+            description = "Custom name for Watchtower.",
             section = SECTION_PORTAL_NEXUS,
-            position = POSITION_PORTAL_NEXUS + 7
+            position = POSITION_PORTAL_NEXUS + 10
     )
     default String replacementPortalNexusWatchtower() {
         return "";
     }
 
     @ConfigItem(
-            keyName = "replacementPortalNexusWestArdougne",
-            name = "West Ardougne",
-            description = "Replace West Ardougne teleport location name.",
+            keyName = "replacementPortalNexusYanille",
+            name = "Yanille",
+            description = "Custom name for Yanille.",
             section = SECTION_PORTAL_NEXUS,
-            position = POSITION_PORTAL_NEXUS + 8
+            position = POSITION_PORTAL_NEXUS + 11
     )
-    default String replacementPortalNexusWestArdougne() {
+    default String replacementPortalNexusYanille() {
         return "";
     }
 
     @ConfigItem(
             keyName = "replacementPortalNexusMarim",
             name = "Marim (Ape Atoll)",
-            description = "Replace Marim (Ape Atoll) teleport location name.",
+            description = "Custom name for Marim (Ape Atoll).",
             section = SECTION_PORTAL_NEXUS,
-            position = POSITION_PORTAL_NEXUS + 9
+            position = POSITION_PORTAL_NEXUS + 12
     )
     default String replacementPortalNexusMarim() {
         return "";
     }
 
+    @ConfigItem(
+            keyName = "replacementPortalNexusTrollheim",
+            name = "Trollheim",
+            description = "Custom name for Trollheim.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 13
+    )
+    default String replacementPortalNexusTrollheim() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusBoat",
+            name = "Boat",
+            description = "Custom name for Boat.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 14
+    )
+    default String replacementPortalNexusBoat() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusLastBoat",
+            name = "Last Boat",
+            description = "Custom name for Last Boat.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 15
+    )
+    default String replacementPortalNexusLastBoat() {
+        return "";
+    }
+
     // Ancient Magicks
+    @ConfigItem(
+            keyName = "replacementPortalNexusPaddewwa",
+            name = "Paddewwa (Edgeville Dungeon)",
+            description = "Custom name for Paddewwa (Edgeville Dungeon).",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 16
+    )
+    default String replacementPortalNexusPaddewwa() {
+        return "";
+    }
+
     @ConfigItem(
             keyName = "replacementPortalNexusSenntisten",
             name = "Senntisten (Digsite)",
-            description = "Replace Senntisten (Digsite) teleport location name.",
+            description = "Custom name for Senntisten (Digsite).",
             section = SECTION_PORTAL_NEXUS,
-            position = POSITION_PORTAL_NEXUS + 10
+            position = POSITION_PORTAL_NEXUS + 17
     )
     default String replacementPortalNexusSenntisten() {
         return "";
@@ -3114,20 +3191,42 @@ public interface EasyTeleportsConfig extends Config {
     @ConfigItem(
             keyName = "replacementPortalNexusKharyrll",
             name = "Kharyrll (Canifis)",
-            description = "Replace Kharyrll (Canifis) teleport location name.",
+            description = "Custom name for Kharyrll (Canifis).",
             section = SECTION_PORTAL_NEXUS,
-            position = POSITION_PORTAL_NEXUS + 11
+            position = POSITION_PORTAL_NEXUS + 18
     )
     default String replacementPortalNexusKharyrll() {
         return "";
     }
 
     @ConfigItem(
-            keyName = "replacementPortalNexusCarrallanger",
-            name = "Carrallanger (Graveyard of Shadows)",
-            description = "Replace Carrallanger (Graveyard of Shadows) teleport location name.",
+            keyName = "replacementPortalNexusLassar",
+            name = "Lassar (Ice Mountain)",
+            description = "Custom name for Lassar (Ice Mountain).",
             section = SECTION_PORTAL_NEXUS,
-            position = POSITION_PORTAL_NEXUS + 12
+            position = POSITION_PORTAL_NEXUS + 19
+    )
+    default String replacementPortalNexusLassar() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusDareeyak",
+            name = "Dareeyak (Western Ruins)",
+            description = "Custom name for Dareeyak (Western Ruins).",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 20
+    )
+    default String replacementPortalNexusDareeyak() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusCarrallanger",
+            name = "Carrallanger (Graveyard)",
+            description = "Custom name for Carrallanger (Graveyard of Shadows).",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 21
     )
     default String replacementPortalNexusCarrallanger() {
         return "";
@@ -3136,9 +3235,9 @@ public interface EasyTeleportsConfig extends Config {
     @ConfigItem(
             keyName = "replacementPortalNexusAnnakarl",
             name = "Annakarl (Demonic Ruins)",
-            description = "Replace Annakarl (Demonic Ruins) teleport location name.",
+            description = "Custom name for Annakarl (Demonic Ruins).",
             section = SECTION_PORTAL_NEXUS,
-            position = POSITION_PORTAL_NEXUS + 13
+            position = POSITION_PORTAL_NEXUS + 22
     )
     default String replacementPortalNexusAnnakarl() {
         return "";
@@ -3147,9 +3246,9 @@ public interface EasyTeleportsConfig extends Config {
     @ConfigItem(
             keyName = "replacementPortalNexusGhorrock",
             name = "Ghorrock (Frozen Waste Plateau)",
-            description = "Replace Ghorrock (Frozen Waste Plateau) teleport location name.",
+            description = "Custom name for Ghorrock (Frozen Waste Plateau).",
             section = SECTION_PORTAL_NEXUS,
-            position = POSITION_PORTAL_NEXUS + 14
+            position = POSITION_PORTAL_NEXUS + 23
     )
     default String replacementPortalNexusGhorrock() {
         return "";
@@ -3159,31 +3258,64 @@ public interface EasyTeleportsConfig extends Config {
     @ConfigItem(
             keyName = "replacementPortalNexusLunarIsle",
             name = "Lunar Isle",
-            description = "Replace Lunar Isle teleport location name.",
+            description = "Custom name for Lunar Isle.",
             section = SECTION_PORTAL_NEXUS,
-            position = POSITION_PORTAL_NEXUS + 15
+            position = POSITION_PORTAL_NEXUS + 24
     )
     default String replacementPortalNexusLunarIsle() {
         return "";
     }
 
     @ConfigItem(
+            keyName = "replacementPortalNexusOurania",
+            name = "Ourania",
+            description = "Custom name for Ourania.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 25
+    )
+    default String replacementPortalNexusOurania() {
+        return "";
+    }
+
+    @ConfigItem(
             keyName = "replacementPortalNexusWaterbirth",
             name = "Waterbirth Island",
-            description = "Replace Waterbirth Island teleport location name.",
+            description = "Custom name for Waterbirth Island.",
             section = SECTION_PORTAL_NEXUS,
-            position = POSITION_PORTAL_NEXUS + 16
+            position = POSITION_PORTAL_NEXUS + 26
     )
     default String replacementPortalNexusWaterbirth() {
         return "";
     }
 
     @ConfigItem(
+            keyName = "replacementPortalNexusBarbarianOutpost",
+            name = "Barbarian Outpost",
+            description = "Custom name for Barbarian Outpost.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 27
+    )
+    default String replacementPortalNexusBarbarianOutpost() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusPortKhazard",
+            name = "Port Khazard",
+            description = "Custom name for Port Khazard.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 28
+    )
+    default String replacementPortalNexusPortKhazard() {
+        return "";
+    }
+
+    @ConfigItem(
             keyName = "replacementPortalNexusFishingGuild",
             name = "Fishing Guild",
-            description = "Replace Fishing Guild teleport location name.",
+            description = "Custom name for Fishing Guild.",
             section = SECTION_PORTAL_NEXUS,
-            position = POSITION_PORTAL_NEXUS + 17
+            position = POSITION_PORTAL_NEXUS + 29
     )
     default String replacementPortalNexusFishingGuild() {
         return "";
@@ -3192,32 +3324,120 @@ public interface EasyTeleportsConfig extends Config {
     @ConfigItem(
             keyName = "replacementPortalNexusCatherby",
             name = "Catherby",
-            description = "Replace Catherby teleport location name.",
+            description = "Custom name for Catherby.",
             section = SECTION_PORTAL_NEXUS,
-            position = POSITION_PORTAL_NEXUS + 18
+            position = POSITION_PORTAL_NEXUS + 30
     )
     default String replacementPortalNexusCatherby() {
         return "";
     }
 
     @ConfigItem(
-            keyName = "replacementPortalNexusApeAtollDungeon",
-            name = "Ape Atoll Dungeon",
-            description = "Replace Ape Atoll Dungeon teleport location name.",
+            keyName = "replacementPortalNexusIcePlateau",
+            name = "Ice Plateau",
+            description = "Custom name for Ice Plateau.",
             section = SECTION_PORTAL_NEXUS,
-            position = POSITION_PORTAL_NEXUS + 19
+            position = POSITION_PORTAL_NEXUS + 31
     )
-    default String replacementPortalNexusApeAtollDungeon() {
+    default String replacementPortalNexusIcePlateau() {
         return "";
     }
 
     // Arceuus spellbook
     @ConfigItem(
+            keyName = "replacementPortalNexusArceuusLibrary",
+            name = "Arceuus Library",
+            description = "Custom name for Arceuus Library.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 32
+    )
+    default String replacementPortalNexusArceuusLibrary() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusDraynorManor",
+            name = "Draynor Manor",
+            description = "Custom name for Draynor Manor.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 33
+    )
+    default String replacementPortalNexusDraynorManor() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusBattlefront",
+            name = "Battlefront",
+            description = "Custom name for Battlefront.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 34
+    )
+    default String replacementPortalNexusBattlefront() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusMindAltar",
+            name = "Mind Altar",
+            description = "Custom name for Mind Altar.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 35
+    )
+    default String replacementPortalNexusMindAltar() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusRespawn",
+            name = "Respawn",
+            description = "Custom name for Respawn.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 36
+    )
+    default String replacementPortalNexusRespawn() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusSalveGraveyard",
+            name = "Salve Graveyard",
+            description = "Custom name for Salve Graveyard.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 37
+    )
+    default String replacementPortalNexusSalveGraveyard() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusFenkenstrainsCastle",
+            name = "Fenkenstrain's Castle",
+            description = "Custom name for Fenkenstrain's Castle.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 38
+    )
+    default String replacementPortalNexusFenkenstrainsCastle() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusWestArdougne",
+            name = "West Ardougne",
+            description = "Custom name for West Ardougne.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 39
+    )
+    default String replacementPortalNexusWestArdougne() {
+        return "";
+    }
+
+    @ConfigItem(
             keyName = "replacementPortalNexusHarmonyIsland",
             name = "Harmony Island",
-            description = "Replace Harmony Island teleport location name.",
+            description = "Custom name for Harmony Island.",
             section = SECTION_PORTAL_NEXUS,
-            position = POSITION_PORTAL_NEXUS + 20
+            position = POSITION_PORTAL_NEXUS + 40
     )
     default String replacementPortalNexusHarmonyIsland() {
         return "";
@@ -3226,9 +3446,9 @@ public interface EasyTeleportsConfig extends Config {
     @ConfigItem(
             keyName = "replacementPortalNexusForgottenCemetery",
             name = "The Forgotten Cemetery",
-            description = "Replace The Forgotten Cemetery teleport location name.",
+            description = "Custom name for The Forgotten Cemetery.",
             section = SECTION_PORTAL_NEXUS,
-            position = POSITION_PORTAL_NEXUS + 21
+            position = POSITION_PORTAL_NEXUS + 41
     )
     default String replacementPortalNexusForgottenCemetery() {
         return "";
@@ -3237,20 +3457,32 @@ public interface EasyTeleportsConfig extends Config {
     @ConfigItem(
             keyName = "replacementPortalNexusBarrows",
             name = "Barrows",
-            description = "Replace Barrows teleport location name.",
+            description = "Custom name for Barrows.",
             section = SECTION_PORTAL_NEXUS,
-            position = POSITION_PORTAL_NEXUS + 22
+            position = POSITION_PORTAL_NEXUS + 42
     )
     default String replacementPortalNexusBarrows() {
         return "";
     }
 
     @ConfigItem(
+            keyName = "replacementPortalNexusApeAtollDungeon",
+            name = "Ape Atoll Dungeon",
+            description = "Custom name for Ape Atoll Dungeon.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 43
+    )
+    default String replacementPortalNexusApeAtollDungeon() {
+        return "";
+    }
+
+    // Salt destinations
+    @ConfigItem(
             keyName = "replacementPortalNexusTrollStronghold",
             name = "Troll Stronghold",
-            description = "Replace Troll Stronghold teleport location name.",
+            description = "Custom name for Troll Stronghold.",
             section = SECTION_PORTAL_NEXUS,
-            position = POSITION_PORTAL_NEXUS + 23
+            position = POSITION_PORTAL_NEXUS + 44
     )
     default String replacementPortalNexusTrollStronghold() {
         return "";
@@ -3259,9 +3491,9 @@ public interface EasyTeleportsConfig extends Config {
     @ConfigItem(
             keyName = "replacementPortalNexusWeiss",
             name = "Weiss",
-            description = "Replace Weiss teleport location name.",
+            description = "Custom name for Weiss.",
             section = SECTION_PORTAL_NEXUS,
-            position = POSITION_PORTAL_NEXUS + 24
+            position = POSITION_PORTAL_NEXUS + 45
     )
     default String replacementPortalNexusWeiss() {
         return "";

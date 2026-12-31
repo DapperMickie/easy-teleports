@@ -68,6 +68,11 @@ public class EasyTeleportsPlugin extends Plugin
 
 	private static final int GROUP_ID_JEWELLERY_BOX = 590;
 
+	// The Nexus rebuilds these lists on open and when destinations change.
+	private static final int NEXUS_DRAW_TELEPORTS = 2674;
+	private static final int NEXUS_DRAW_AVAILABLE = 2271;
+	private static final int NEXUS_DRAW_SLOTS = 2273;
+
 	@Inject
 	private Client client;
 
@@ -195,28 +200,6 @@ public class EasyTeleportsPlugin extends Plugin
 			clientThread.invokeLater(() -> replacePendantWidgetChildren(pendant, Replacer::isApplicableToAdventureLog, false));
 		}
 
-		// portal nexus teleport interface
-		if (e.getGroupId() == InterfaceID.TELENEXUS_TELEPORT)
-		{
-			clientThread.invokeLater(() ->
-			{
-				// ROWS1 = child 13, ROWS2 = child 17
-				replaceWidgetChildren(InterfaceID.TELENEXUS_TELEPORT, 13, (r, w) -> r.isApplicableToPortalNexus());
-				replaceWidgetChildren(InterfaceID.TELENEXUS_TELEPORT, 17, (r, w) -> r.isApplicableToPortalNexus());
-			});
-		}
-
-		// portal nexus configuration interface
-		if (e.getGroupId() == InterfaceID.TELENEXUS)
-		{
-			clientThread.invokeLater(() ->
-			{
-				// NON_SLOTTED_LIST = child 22, SLOTTED_LIST = child 39
-				replaceWidgetChildren(InterfaceID.TELENEXUS, 22, (r, w) -> r.isApplicableToPortalNexus());
-				replaceWidgetChildren(InterfaceID.TELENEXUS, 39, (r, w) -> r.isApplicableToPortalNexus());
-			});
-		}
-
 		// the scroll thing that xeric's talisman uses
 		// annoyingly, the header text and teleport entries share a groupId (187.0 vs 187.3),
 		// but don't share a parent with that same groupId, their parent is 164.16
@@ -293,6 +276,64 @@ public class EasyTeleportsPlugin extends Plugin
 			Widget pendant = client.getWidget(InterfaceID.PendantOfAtes.TELEPORT_LAYER);
 			clientThread.invokeLater(() -> replacePendantWidgetChildren(pendant, Replacer::isApplicableToAdventureLog, false));
 		}
+		else if (scriptPostFired.getScriptId() == NEXUS_DRAW_TELEPORTS)
+		{
+			replaceNexusDestinations(InterfaceID.TelenexusTeleport.TEXT1);
+			replaceNexusDestinations(InterfaceID.TelenexusTeleport.EXTRAS);
+		}
+		else if (scriptPostFired.getScriptId() == NEXUS_DRAW_AVAILABLE)
+		{
+			replaceNexusDestinations(InterfaceID.Telenexus.NON_SLOTTED_LIST);
+		}
+		else if (scriptPostFired.getScriptId() == NEXUS_DRAW_SLOTS)
+		{
+			replaceNexusDestinations(InterfaceID.Telenexus.SLOTTED_LIST);
+		}
+	}
+
+	private void replaceNexusDestinations(int componentId)
+	{
+		List<TeleportReplacement> replacements = getApplicableReplacements(Replacer::isApplicableToPortalNexus);
+		if (replacements.isEmpty())
+		{
+			return;
+		}
+
+		Widget list = client.getWidget(componentId);
+		Widget[] rows = list == null ? null : list.getChildren();
+		if (rows == null)
+		{
+			return;
+		}
+
+		for (Widget row : rows)
+		{
+			if (row == null)
+			{
+				continue;
+			}
+
+			String text = row.getText();
+			String renamed = renameNexusRow(text, replacements);
+			if (!text.equals(renamed))
+			{
+				row.setText(renamed);
+			}
+		}
+	}
+
+	static String renameNexusRow(String text, List<TeleportReplacement> replacements)
+	{
+		// Keep the shortcut or indentation. A token match would also rename West Ardougne for Ardougne.
+		String destination = text.substring(text.indexOf(':') + 1).stripLeading();
+		for (TeleportReplacement replacement : replacements)
+		{
+			if (destination.equals(replacement.getOriginal()))
+			{
+				return text.substring(0, text.length() - destination.length()) + replacement.getReplacement();
+			}
+		}
+		return text;
 	}
 
 	private void replaceWidgetChildren(int groupId, int entriesChildId, BiPredicate<Replacer, Widget> filterSelector)
