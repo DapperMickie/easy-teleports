@@ -31,6 +31,7 @@ import net.runelite.api.events.ScriptPostFired;
 import net.runelite.api.events.ScriptPreFired;
 import net.runelite.api.events.WidgetLoaded;
 import net.runelite.api.gameval.InterfaceID;
+import net.runelite.api.gameval.ObjectID;
 import net.runelite.api.widgets.Widget;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
@@ -40,6 +41,8 @@ import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.util.Text;
 
+import static net.runelite.api.MenuAction.GAME_OBJECT_FIRST_OPTION;
+
 @Slf4j
 @PluginDescriptor(
 	name = "Easy Teleports",
@@ -48,6 +51,15 @@ import net.runelite.client.util.Text;
 @Singleton
 public class EasyTeleportsPlugin extends Plugin
 {
+
+	// Each configured mount has its own object ID and a shortened first option (e.g. "Honour").
+	private static final Map<Integer, Function<EasyTeleportsConfig, String>> MOUNTED_XERIC_TELEPORTS = ImmutableMap.of(
+		ObjectID.POH_AMULET_XERIC_LOOKOUT, EasyTeleportsConfig::replacementLookout,
+		ObjectID.POH_AMULET_XERIC_GLADE, EasyTeleportsConfig::replacementGlade,
+		ObjectID.POH_AMULET_XERIC_INFERNO, EasyTeleportsConfig::replacementInferno,
+		ObjectID.POH_AMULET_XERIC_HEART, EasyTeleportsConfig::replacementHeart,
+		ObjectID.POH_AMULET_XERIC_HONOUR, EasyTeleportsConfig::replacementHonour
+	);
 
 	private static final Map<Integer, EquipmentInventorySlot> ACTION_PARAM_1_TO_EQUIPMENT_SLOT =
 		ImmutableMap.<Integer, EquipmentInventorySlot>builder()
@@ -442,6 +454,20 @@ public class EasyTeleportsPlugin extends Plugin
 		for (MenuEntry me : entries)
 		{
 			if (me == null) continue;
+
+			if (me.getType() == GAME_OBJECT_FIRST_OPTION)
+			{
+				Function<EasyTeleportsConfig, String> destination = MOUNTED_XERIC_TELEPORTS.get(me.getIdentifier());
+				if (destination != null && config.enableXericsTalisman())
+				{
+					String label = destination.apply(config);
+					if (!isBlankReplacement(label))
+					{
+						me.setOption(label);
+					}
+					continue;
+				}
+			}
 
 			if (isInventoryEntry(me))
 			{
