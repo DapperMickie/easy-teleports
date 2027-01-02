@@ -11,6 +11,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.inject.Provides;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -478,7 +479,8 @@ public class EasyTeleportsPlugin extends Plugin
 			}
 
 			List<TeleportReplacement> applicableReplacements =
-					getApplicableReplacements(r -> r.isApplicableToInventory(getItemId(menuEntry)));
+					forMenuOption(menuEntry.getOption(),
+							getApplicableReplacements(r -> r.isApplicableToInventory(getItemId(menuEntry))));
 
 			clientThread.invokeLater(deferredReplacement(applicableReplacements,
 					menuEntry, MenuEntry::getOption, MenuEntry::setOption));
@@ -495,7 +497,8 @@ public class EasyTeleportsPlugin extends Plugin
 		if (equipmentSlot != null)
 		{
 			List<TeleportReplacement> applicableReplacements =
-					getApplicableReplacements(r -> r.getEquipmentSlot() == equipmentSlot);
+					forMenuOption(menuEntry.getOption(),
+							getApplicableReplacements(r -> r.getEquipmentSlot() == equipmentSlot));
 
 			clientThread.invokeLater(deferredReplacement(applicableReplacements,
 					menuEntry, MenuEntry::getOption, MenuEntry::setOption));
@@ -656,6 +659,30 @@ public class EasyTeleportsPlugin extends Plugin
 			.collect(Collectors.toList());
 	}
 
+	static List<TeleportReplacement> forMenuOption(String option, List<TeleportReplacement> replacements)
+	{
+		if (replacements.stream().noneMatch(TeleportReplacement::isExactMatchOnly))
+		{
+			return replacements;
+		}
+
+		// Choose exact matches before PostMenuSort can rename another action to "Boat".
+		String original = normalize(option);
+		List<TeleportReplacement> fallback = new ArrayList<>();
+		for (TeleportReplacement replacement : replacements)
+		{
+			if (!replacement.isExactMatchOnly())
+			{
+				fallback.add(replacement);
+			}
+			else if (original.equals(normalize(replacement.getOriginal())))
+			{
+				return List.of(replacement);
+			}
+		}
+		return fallback;
+	}
+
 	private Widget getAdventureLogHeader()
 	{
 		Widget adventureLogRoot = client.getWidget(InterfaceID.Menu.LJ_LAYER2);
@@ -692,7 +719,7 @@ public class EasyTeleportsPlugin extends Plugin
 		};
 	}
 
-	private static <T> void applyReplacement(List<TeleportReplacement> replacements, T entry, Function<T, String> getter, BiConsumer<T, String> setter, boolean shadowedText)
+	static <T> void applyReplacement(List<TeleportReplacement> replacements, T entry, Function<T, String> getter, BiConsumer<T, String> setter, boolean shadowedText)
 	{
 		String entryText = null;
 		try
@@ -703,12 +730,7 @@ public class EasyTeleportsPlugin extends Plugin
 				return;
 			}
 
-			final java.util.function.Function<String, String> norm = s -> {
-				if (s == null) return "";
-				String stripped = net.runelite.client.util.Text.removeTags(s);
-				return stripped.replace('\u00A0', ' ').trim().toLowerCase(java.util.Locale.ROOT);
-			};
-			final String normalizedEntry = norm.apply(entryText);
+			final String normalizedEntry = normalize(entryText);
 
 			final boolean isWidget = entry instanceof Widget;
 
@@ -724,7 +746,7 @@ public class EasyTeleportsPlugin extends Plugin
 					continue;
 				}
 
-				final String normalizedOriginal = norm.apply(original);
+				final String normalizedOriginal = normalize(original);
 
 				boolean matched = false;
 				boolean useWholeLineReplace = false;
@@ -734,7 +756,7 @@ public class EasyTeleportsPlugin extends Plugin
 					matched = true;
 					useWholeLineReplace = true;
 				}
-				else
+				else if (!replacement.isExactMatchOnly())
 				{
 					String tokenRegex = "(^|" + sep + ")"
 							+ java.util.regex.Pattern.quote(normalizedOriginal)
@@ -774,6 +796,11 @@ public class EasyTeleportsPlugin extends Plugin
 		}
 	}
 
+
+	private static String normalize(String text)
+	{
+		return text == null ? "" : Text.removeTags(text).replace('\u00A0', ' ').trim().toLowerCase(java.util.Locale.ROOT);
+	}
 
 	private static boolean isBlankReplacement(String s)
 	{
