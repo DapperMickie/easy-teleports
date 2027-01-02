@@ -10,6 +10,7 @@ import net.runelite.api.Menu;
 import net.runelite.api.MenuEntry;
 import net.runelite.api.Point;
 import net.runelite.api.events.BeforeMenuRender;
+import net.runelite.api.events.PostMenuSort;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.ItemID;
 import net.runelite.client.eventbus.EventBus;
@@ -48,6 +49,7 @@ public class MenuHoverTest
 		MenuEntry destination = mock(MenuEntry.class);
 		MenuEntry other = mock(MenuEntry.class);
 		when(client.getMenu()).thenReturn(root);
+		when(client.getMenuEntries()).thenReturn(new MenuEntry[]{rub});
 		when(root.getMenuEntries()).thenReturn(new MenuEntry[]{rub});
 		when(rub.getSubMenu()).thenReturn(submenu);
 		when(rub.getParam1()).thenReturn(InterfaceID.Inventory.ITEMS);
@@ -57,7 +59,7 @@ public class MenuHoverTest
 		when(submenu.getMenuWidth()).thenReturn(120);
 		when(submenu.getMenuEntries()).thenReturn(new MenuEntry[]{other, destination});
 		when(other.getOption()).thenReturn("<col=ff00ff>Other</col>");
-		AtomicReference<String> label = new AtomicReference<>(colored);
+		AtomicReference<String> label = new AtomicReference<>("Chaos Temple");
 		when(destination.getOption()).thenAnswer(i -> label.get());
 		when(destination.setOption(anyString())).thenAnswer(i -> {
 			label.set(i.getArgument(0));
@@ -69,6 +71,8 @@ public class MenuHoverTest
 		}).when(client).drawOriginalMenu(255);
 
 		bus.register(plugin);
+		bus.post(new PostMenuSort());
+		assertEquals(colored, label.get());
 		Point firstRow = new Point(101, 69);
 		when(client.getMouseCanvasPosition()).thenReturn(firstRow, new Point(101, 84), firstRow);
 		BeforeMenuRender nativeDraw = new BeforeMenuRender();
@@ -97,6 +101,10 @@ public class MenuHoverTest
 		verify(client).drawOriginalMenu(160);
 		verify(client).draw2010Menu(255);
 		verify(client).drawOriginalMenu(255);
+
+		// A later sort must still see and keep the configured label.
+		bus.post(new PostMenuSort());
+		assertEquals(colored, label.get());
 
 		bus.unregister(hd);
 		when(submenu.getMenuHeight()).thenReturn(600);

@@ -11,9 +11,11 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.inject.Provides;
 
+import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
@@ -26,6 +28,7 @@ import javax.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.Client;
 import net.runelite.api.EquipmentInventorySlot;
+import net.runelite.api.Menu;
 import net.runelite.api.MenuEntry;
 import net.runelite.api.Point;
 import net.runelite.api.events.BeforeMenuRender;
@@ -34,6 +37,7 @@ import net.runelite.api.events.ScriptPostFired;
 import net.runelite.api.events.ScriptPreFired;
 import net.runelite.api.events.WidgetLoaded;
 import net.runelite.api.gameval.InterfaceID;
+import net.runelite.api.gameval.ObjectID;
 import net.runelite.api.widgets.Widget;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
@@ -44,6 +48,8 @@ import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.util.Text;
 
+import static net.runelite.api.MenuAction.GAME_OBJECT_FIRST_OPTION;
+
 @Slf4j
 @PluginDescriptor(
 	name = "Easy Teleports",
@@ -52,6 +58,15 @@ import net.runelite.client.util.Text;
 @Singleton
 public class EasyTeleportsPlugin extends Plugin
 {
+
+	// Each configured mount has its own object ID and a shortened first option (e.g. "Honour").
+	private static final Map<Integer, Function<EasyTeleportsConfig, String>> MOUNTED_XERIC_TELEPORTS = ImmutableMap.of(
+		ObjectID.POH_AMULET_XERIC_LOOKOUT, EasyTeleportsConfig::replacementLookout,
+		ObjectID.POH_AMULET_XERIC_GLADE, EasyTeleportsConfig::replacementGlade,
+		ObjectID.POH_AMULET_XERIC_INFERNO, EasyTeleportsConfig::replacementInferno,
+		ObjectID.POH_AMULET_XERIC_HEART, EasyTeleportsConfig::replacementHeart,
+		ObjectID.POH_AMULET_XERIC_HONOUR, EasyTeleportsConfig::replacementHonour
+	);
 
 	private static final Map<Integer, EquipmentInventorySlot> ACTION_PARAM_1_TO_EQUIPMENT_SLOT =
 		ImmutableMap.<Integer, EquipmentInventorySlot>builder()
@@ -71,6 +86,11 @@ public class EasyTeleportsPlugin extends Plugin
 	private static final int ACTION_PARAM_1_INVENTORY = InterfaceID.Inventory.ITEMS;
 
 	private static final int GROUP_ID_JEWELLERY_BOX = 590;
+
+	// The Nexus rebuilds these lists on open and when destinations change.
+	private static final int NEXUS_DRAW_TELEPORTS = 2674;
+	private static final int NEXUS_DRAW_AVAILABLE = 2271;
+	private static final int NEXUS_DRAW_SLOTS = 2273;
 
 	@Inject
 	private Client client;
@@ -126,7 +146,8 @@ public class EasyTeleportsPlugin extends Plugin
             AncientShard ancientShard,
 			DiskOfReturning diskOfReturning,
 			SailorsAmulet sailorsAmulet,
-			FairyRing fairyRing
+			FairyRing fairyRing,
+			PortalNexus portalNexus
     )
     {
         return ImmutableSet.of(
@@ -163,7 +184,8 @@ public class EasyTeleportsPlugin extends Plugin
                 ancientShard,
 				diskOfReturning,
 				sailorsAmulet,
-				fairyRing
+				fairyRing,
+				portalNexus
         );
 	}
 
@@ -297,6 +319,64 @@ public class EasyTeleportsPlugin extends Plugin
 			Widget pendant = client.getWidget(InterfaceID.PendantOfAtes.TELEPORT_LAYER);
 			clientThread.invokeLater(() -> replacePendantWidgetChildren(pendant, Replacer::isApplicableToAdventureLog, false));
 		}
+		else if (scriptPostFired.getScriptId() == NEXUS_DRAW_TELEPORTS)
+		{
+			replaceNexusDestinations(InterfaceID.TelenexusTeleport.TEXT1);
+			replaceNexusDestinations(InterfaceID.TelenexusTeleport.EXTRAS);
+		}
+		else if (scriptPostFired.getScriptId() == NEXUS_DRAW_AVAILABLE)
+		{
+			replaceNexusDestinations(InterfaceID.Telenexus.NON_SLOTTED_LIST);
+		}
+		else if (scriptPostFired.getScriptId() == NEXUS_DRAW_SLOTS)
+		{
+			replaceNexusDestinations(InterfaceID.Telenexus.SLOTTED_LIST);
+		}
+	}
+
+	private void replaceNexusDestinations(int componentId)
+	{
+		List<TeleportReplacement> replacements = getApplicableReplacements(Replacer::isApplicableToPortalNexus);
+		if (replacements.isEmpty())
+		{
+			return;
+		}
+
+		Widget list = client.getWidget(componentId);
+		Widget[] rows = list == null ? null : list.getChildren();
+		if (rows == null)
+		{
+			return;
+		}
+
+		for (Widget row : rows)
+		{
+			if (row == null)
+			{
+				continue;
+			}
+
+			String text = row.getText();
+			String renamed = renameNexusRow(text, replacements);
+			if (!text.equals(renamed))
+			{
+				row.setText(renamed);
+			}
+		}
+	}
+
+	static String renameNexusRow(String text, List<TeleportReplacement> replacements)
+	{
+		// Keep the shortcut or indentation. A token match would also rename West Ardougne for Ardougne.
+		String destination = text.substring(text.indexOf(':') + 1).stripLeading();
+		for (TeleportReplacement replacement : replacements)
+		{
+			if (destination.equals(replacement.getOriginal()))
+			{
+				return text.substring(0, text.length() - destination.length()) + replacement.getReplacement();
+			}
+		}
+		return text;
 	}
 
 	private void replaceWidgetChildren(int groupId, int entriesChildId, BiPredicate<Replacer, Widget> filterSelector)
@@ -432,14 +512,18 @@ public class EasyTeleportsPlugin extends Plugin
 		MenuEntry menuEntry = e.getMenuEntry();
 		if (e.getActionParam1() == ACTION_PARAM_1_INVENTORY)
 		{
-			List<TeleportReplacement> applicableReplacements =
-					getApplicableReplacements(r -> r.isApplicableToInventory(getItemId(menuEntry)));
+			// PostMenuSort handles inventory entries unless the menu is already open.
+			if (!client.isMenuOpen())
+			{
+				return;
+			}
 
-			clientThread.invokeLater(() -> applyReplacement(applicableReplacements,
-					menuEntry,
-					MenuEntry::getOption,
-					MenuEntry::setOption,
-					/* shadowedText = */ false));
+			List<TeleportReplacement> applicableReplacements =
+					forMenuOption(menuEntry.getOption(),
+							getApplicableReplacements(r -> r.isApplicableToInventory(getItemId(menuEntry))));
+
+			clientThread.invokeLater(deferredReplacement(applicableReplacements,
+					menuEntry, MenuEntry::getOption, MenuEntry::setOption));
 			return;
 		}
 
@@ -453,17 +537,16 @@ public class EasyTeleportsPlugin extends Plugin
 		if (equipmentSlot != null)
 		{
 			List<TeleportReplacement> applicableReplacements =
-					getApplicableReplacements(r -> r.getEquipmentSlot() == equipmentSlot);
+					forMenuOption(menuEntry.getOption(),
+							getApplicableReplacements(r -> r.getEquipmentSlot() == equipmentSlot));
 
-			clientThread.invokeLater(() -> applyReplacement(applicableReplacements,
-					e.getMenuEntry(),
-					MenuEntry::getOption,
-					MenuEntry::setOption,
-					/* shadowedText = */ false));
+			clientThread.invokeLater(deferredReplacement(applicableReplacements,
+					menuEntry, MenuEntry::getOption, MenuEntry::setOption));
 		}
 	}
 
-	@Subscribe
+	// Stock Menu Entry Swapper (0) uses original names. Custom Menu Swaps (-1) matches the display names.
+	@Subscribe(priority = -0.5f)
 	public void onPostMenuSort(net.runelite.api.events.PostMenuSort e)
 	{
 		MenuEntry[] entries = client.getMenuEntries();
@@ -471,11 +554,34 @@ public class EasyTeleportsPlugin extends Plugin
 		{
 			if (me == null) continue;
 
+			if (me.getType() == GAME_OBJECT_FIRST_OPTION)
+			{
+				Function<EasyTeleportsConfig, String> destination = MOUNTED_XERIC_TELEPORTS.get(me.getIdentifier());
+				if (destination != null && config.enableXericsTalisman())
+				{
+					String label = destination.apply(config);
+					if (!isBlankReplacement(label))
+					{
+						me.setOption(label);
+					}
+					continue;
+				}
+			}
+
 			if (isInventoryEntry(me))
 			{
+				int itemId = getItemId(me);
 				List<TeleportReplacement> reps =
-						getApplicableReplacements(r -> r.isApplicableToInventory(getItemId(me)));
+						getApplicableReplacements(r -> r.isApplicableToInventory(itemId));
 				applyReplacement(reps, me, MenuEntry::getOption, MenuEntry::setOption, false);
+				Menu submenu = me.getSubMenu();
+				if (submenu != null && !reps.isEmpty())
+				{
+					for (MenuEntry child : submenu.getMenuEntries())
+					{
+						applyReplacement(reps, child, MenuEntry::getOption, MenuEntry::setOption, false);
+					}
+				}
 				continue;
 			}
 
@@ -674,6 +780,30 @@ public class EasyTeleportsPlugin extends Plugin
 			.collect(Collectors.toList());
 	}
 
+	static List<TeleportReplacement> forMenuOption(String option, List<TeleportReplacement> replacements)
+	{
+		if (replacements.stream().noneMatch(TeleportReplacement::isExactMatchOnly))
+		{
+			return replacements;
+		}
+
+		// Choose exact matches before PostMenuSort can rename another action to "Boat".
+		String original = normalize(option);
+		List<TeleportReplacement> fallback = new ArrayList<>();
+		for (TeleportReplacement replacement : replacements)
+		{
+			if (!replacement.isExactMatchOnly())
+			{
+				fallback.add(replacement);
+			}
+			else if (original.equals(normalize(replacement.getOriginal())))
+			{
+				return List.of(replacement);
+			}
+		}
+		return fallback;
+	}
+
 	private Widget getAdventureLogHeader()
 	{
 		Widget adventureLogRoot = client.getWidget(InterfaceID.Menu.LJ_LAYER2);
@@ -697,12 +827,20 @@ public class EasyTeleportsPlugin extends Plugin
 		return configManager.getConfig(EasyTeleportsConfig.class);
 	}
 
-	private static <T> void applyReplacement(List<TeleportReplacement> replacements, T entry, Function<T, String> getter, BiConsumer<T, String> setter)
+	static <T> Runnable deferredReplacement(List<TeleportReplacement> replacements, T entry, Function<T, String> getter, BiConsumer<T, String> setter)
 	{
-		applyReplacement(replacements, entry, getter, setter, false);
+		String originalOption = getter.apply(entry);
+		return () ->
+		{
+			// PostMenuSort may have already renamed the option before the menu was sized.
+			if (Objects.equals(originalOption, getter.apply(entry)))
+			{
+				applyReplacement(replacements, entry, getter, setter, false);
+			}
+		};
 	}
 
-	private static <T> void applyReplacement(List<TeleportReplacement> replacements, T entry, Function<T, String> getter, BiConsumer<T, String> setter, boolean shadowedText)
+	static <T> void applyReplacement(List<TeleportReplacement> replacements, T entry, Function<T, String> getter, BiConsumer<T, String> setter, boolean shadowedText)
 	{
 		String entryText = null;
 		try
@@ -713,12 +851,7 @@ public class EasyTeleportsPlugin extends Plugin
 				return;
 			}
 
-			final java.util.function.Function<String, String> norm = s -> {
-				if (s == null) return "";
-				String stripped = net.runelite.client.util.Text.removeTags(s);
-				return stripped.replace('\u00A0', ' ').trim().toLowerCase(java.util.Locale.ROOT);
-			};
-			final String normalizedEntry = norm.apply(entryText);
+			final String normalizedEntry = normalize(entryText);
 
 			final boolean isWidget = entry instanceof Widget;
 
@@ -734,7 +867,7 @@ public class EasyTeleportsPlugin extends Plugin
 					continue;
 				}
 
-				final String normalizedOriginal = norm.apply(original);
+				final String normalizedOriginal = normalize(original);
 
 				boolean matched = false;
 				boolean useWholeLineReplace = false;
@@ -744,7 +877,7 @@ public class EasyTeleportsPlugin extends Plugin
 					matched = true;
 					useWholeLineReplace = true;
 				}
-				else
+				else if (!replacement.isExactMatchOnly())
 				{
 					String tokenRegex = "(^|" + sep + ")"
 							+ java.util.regex.Pattern.quote(normalizedOriginal)
@@ -784,6 +917,11 @@ public class EasyTeleportsPlugin extends Plugin
 		}
 	}
 
+
+	private static String normalize(String text)
+	{
+		return text == null ? "" : Text.removeTags(text).replace('\u00A0', ' ').trim().toLowerCase(java.util.Locale.ROOT);
+	}
 
 	private static boolean isBlankReplacement(String s)
 	{
