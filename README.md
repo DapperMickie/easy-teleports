@@ -110,3 +110,8 @@ If you notice that some of your teleport replacements or re-colors are no longer
 ![](https://static.runelite.net/cache/item/icon/981.png) Disk of returning
 
 ![](https://static.runelite.net/cache/item/icon/32399.png) Sailors' amulet
+
+#### Wilderness obelisks
+
+Enable **Wilderness obelisks** to show nearby landmarks alongside the levels in **Set Destination**.
+Edit each label under **Wilderness obelisks** or clear it to keep the original text.
