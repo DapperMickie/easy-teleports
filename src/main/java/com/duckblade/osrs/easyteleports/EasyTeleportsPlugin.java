@@ -12,6 +12,7 @@ import com.google.common.collect.ImmutableSet;
 import com.google.inject.Provides;
 
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -29,6 +30,8 @@ import net.runelite.api.Client;
 import net.runelite.api.EquipmentInventorySlot;
 import net.runelite.api.Menu;
 import net.runelite.api.MenuEntry;
+import net.runelite.api.Point;
+import net.runelite.api.events.BeforeMenuRender;
 import net.runelite.api.events.MenuEntryAdded;
 import net.runelite.api.events.ScriptPostFired;
 import net.runelite.api.events.ScriptPreFired;
@@ -38,6 +41,7 @@ import net.runelite.api.gameval.ObjectID;
 import net.runelite.api.widgets.Widget;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
+import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.plugins.Plugin;
@@ -93,6 +97,13 @@ public class EasyTeleportsPlugin extends Plugin
 
 	@Inject
 	private ClientThread clientThread;
+
+	@Inject
+	private EventBus eventBus;
+
+	private EventBus.Subscriber hoverSubscriber;
+	private EventBus.Subscriber restoreSubscriber;
+	private final Map<MenuEntry, String> hovered = new IdentityHashMap<>();
 
 	@Inject
 	private EasyTeleportsConfig config;
@@ -184,6 +195,23 @@ public class EasyTeleportsPlugin extends Plugin
 	protected void startUp()
 	{
 		propagateConfig();
+		if (eventBus != null)
+		{
+			restoreSubscriber = eventBus.register(BeforeMenuRender.class, this::finishMenuRender, -1);
+			hoverSubscriber = eventBus.register(BeforeMenuRender.class, this::highlightDestination, 1);
+		}
+	}
+
+	@Override
+	protected void shutDown()
+	{
+		if (hoverSubscriber != null)
+		{
+			eventBus.unregister(hoverSubscriber);
+			eventBus.unregister(restoreSubscriber);
+			hoverSubscriber = null;
+			restoreSubscriber = null;
+		}
 	}
 
 	@Subscribe
@@ -575,6 +603,73 @@ public class EasyTeleportsPlugin extends Plugin
 		}
 
 		client.setMenuEntries(entries);
+	}
+
+	// Run before Interface Styles draws HD or translucent menus at priority zero.
+	private void highlightDestination(BeforeMenuRender event)
+	{
+		if (event.isConsumed())
+		{
+			return;
+		}
+
+		Point mouse = client.getMouseCanvasPosition();
+		for (MenuEntry parent : client.getMenu().getMenuEntries())
+		{
+			var menu = parent.getSubMenu();
+			// RuneLite exposes only the root scroll offset, so skip scrollable submenus.
+			if (menu == null || menu.getMenuHeight() > client.getCanvasHeight()
+				|| mouse.getX() <= menu.getMenuX()
+				|| mouse.getX() >= menu.getMenuX() + menu.getMenuWidth())
+			{
+				continue;
+			}
+
+			// Native rows start below the 19px header, in reverse entry order.
+			int y = mouse.getY() - menu.getMenuY() - 19;
+			MenuEntry[] entries = menu.getMenuEntries();
+			if (y < 0 || y >= entries.length * 15)
+			{
+				continue;
+			}
+
+			MenuEntry entry = entries[entries.length - 1 - y / 15];
+			String option = entry.getOption();
+			if (option == null || !option.contains("<col="))
+			{
+				continue;
+			}
+
+			EquipmentInventorySlot slot = ACTION_PARAM_1_TO_EQUIPMENT_SLOT.get(parent.getParam1());
+			int itemId = isInventoryEntry(parent) ? getItemId(parent) : -1;
+			if (getApplicableReplacements(r -> (slot != null && r.getEquipmentSlot() == slot)
+				|| (itemId >= 0 && r.isApplicableToInventory(itemId))).stream()
+				.anyMatch(r -> r.getReplacement().contains("<col=") && option.contains(r.getReplacement())))
+			{
+				hovered.put(entry, option);
+				entry.setOption(option.replaceAll("<col=[^>]*>", "<col=ffff00>"));
+			}
+		}
+	}
+
+	private void finishMenuRender(BeforeMenuRender event)
+	{
+		if (!hovered.isEmpty())
+		{
+			try
+			{
+				if (!event.isConsumed())
+				{
+					client.drawOriginalMenu(255);
+					event.consume();
+				}
+			}
+			finally
+			{
+				hovered.forEach(MenuEntry::setOption);
+				hovered.clear();
+			}
+		}
 	}
 
 	private void applyFairyRingReplacement(MenuEntry entry)
