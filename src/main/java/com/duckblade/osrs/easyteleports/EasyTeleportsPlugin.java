@@ -26,6 +26,7 @@ import javax.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.Client;
 import net.runelite.api.EquipmentInventorySlot;
+import net.runelite.api.Menu;
 import net.runelite.api.MenuEntry;
 import net.runelite.api.events.MenuEntryAdded;
 import net.runelite.api.events.ScriptPostFired;
@@ -470,6 +471,12 @@ public class EasyTeleportsPlugin extends Plugin
 		MenuEntry menuEntry = e.getMenuEntry();
 		if (e.getActionParam1() == ACTION_PARAM_1_INVENTORY)
 		{
+			// PostMenuSort handles inventory entries unless the menu is already open.
+			if (!client.isMenuOpen())
+			{
+				return;
+			}
+
 			List<TeleportReplacement> applicableReplacements =
 					getApplicableReplacements(r -> r.isApplicableToInventory(getItemId(menuEntry)));
 
@@ -495,7 +502,8 @@ public class EasyTeleportsPlugin extends Plugin
 		}
 	}
 
-	@Subscribe
+	// Stock Menu Entry Swapper (0) uses original names. Custom Menu Swaps (-1) matches the display names.
+	@Subscribe(priority = -0.5f)
 	public void onPostMenuSort(net.runelite.api.events.PostMenuSort e)
 	{
 		MenuEntry[] entries = client.getMenuEntries();
@@ -505,9 +513,18 @@ public class EasyTeleportsPlugin extends Plugin
 
 			if (isInventoryEntry(me))
 			{
+				int itemId = getItemId(me);
 				List<TeleportReplacement> reps =
-						getApplicableReplacements(r -> r.isApplicableToInventory(getItemId(me)));
+						getApplicableReplacements(r -> r.isApplicableToInventory(itemId));
 				applyReplacement(reps, me, MenuEntry::getOption, MenuEntry::setOption, false);
+				Menu submenu = me.getSubMenu();
+				if (submenu != null && !reps.isEmpty())
+				{
+					for (MenuEntry child : submenu.getMenuEntries())
+					{
+						applyReplacement(reps, child, MenuEntry::getOption, MenuEntry::setOption, false);
+					}
+				}
 				continue;
 			}
 
