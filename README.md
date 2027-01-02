@@ -16,6 +16,12 @@ Leaving a configuration field empty will revert to displaying the original menu 
 
 ![img.png](img/README_config.png)
 
+### Portal nexus
+
+Enable **Portal nexus** under **Toggles**, then open the **Portal nexus** section to rename destinations.
+For example, set **Kharyrll (Canifis)** to `Canifis`. The new name appears in the teleport and configuration lists
+the next time they open. Keyboard shortcuts and teleport actions stay the same.
+
 ### Menu Entry Swapper
 
 #### Menu entry swapper doesn't work for custom menu names anymore!

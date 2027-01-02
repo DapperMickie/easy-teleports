@@ -53,8 +53,9 @@ public interface EasyTeleportsConfig extends Config {
 	public static final int POSITION_DISK_OF_RETURNING = BASE + 37 * STEP;
 	public static final int POSITION_SAILORS_AMULET = BASE + 38 * STEP;
 	public static final int POSITION_FAIRY_RING = BASE + 39 * STEP;
+	public static final int POSITION_PORTAL_NEXUS = BASE + 40 * STEP;
 
-    public static final int POSITION_WILDERNESS_OBELISK = BASE + 40 * STEP;
+    public static final int POSITION_WILDERNESS_OBELISK = BASE + 41 * STEP;
 
     // General plugin options
     @ConfigSection(
@@ -984,6 +985,28 @@ public interface EasyTeleportsConfig extends Config {
             position = POSITION_MAX_CAPE + 19
     )
     default String replacementMaxCapePandemonium() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementMaxCapeBoat",
+            name = "Boat",
+            description = "Replace 'Boat' on the Max cape and 'Teleport to a boat' on the Sailing cape.",
+            section = SECTION_MAX_CAPE,
+            position = POSITION_MAX_CAPE + 20
+    )
+    default String replacementMaxCapeBoat() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementMaxCapeLastBoat",
+            name = "Last Boat",
+            description = "Replace 'Last Boat' on the Max cape and 'Teleport to a boat (last one)' on the Sailing cape.",
+            section = SECTION_MAX_CAPE,
+            position = POSITION_MAX_CAPE + 21
+    )
+    default String replacementMaxCapeLastBoat() {
         return "";
     }
 
@@ -2367,6 +2390,18 @@ public interface EasyTeleportsConfig extends Config {
         return false;
     }
 
+    // Portal Nexus
+    @ConfigItem(
+            section = SECTION_ENABLE_FLAGS,
+            keyName = "enablePortalNexus",
+            name = "Portal nexus",
+            description = "Replace teleport entries on the Portal nexus with new names.",
+            position = POSITION_FLAGS + (POSITION_PORTAL_NEXUS / 100)
+    )
+    default boolean enablePortalNexus() {
+        return false;
+    }
+
     @ConfigSection(
             name = "Fairy rings",
             description = "Replacement text for fairy ring location names.",
@@ -2978,6 +3013,514 @@ public interface EasyTeleportsConfig extends Config {
     )
     default String replacementFairyRingDLS() {
         return "<col=05fcfb>Myreque hideout under The Hollows</col>";
+    }
+
+    @ConfigSection(
+            name = "Portal nexus",
+            description = "Custom names for the Portal nexus. Leave a field blank to keep its original name.",
+            position = POSITION_PORTAL_NEXUS,
+            closedByDefault = true
+    )
+    String SECTION_PORTAL_NEXUS = "sectionPortalNexus";
+
+    // Standard spellbook
+    @ConfigItem(
+            keyName = "replacementPortalNexusVarrock",
+            name = "Varrock",
+            description = "Custom name for Varrock.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 1
+    )
+    default String replacementPortalNexusVarrock() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusGrandExchange",
+            name = "Grand Exchange",
+            description = "Custom name for Grand Exchange.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 2
+    )
+    default String replacementPortalNexusGrandExchange() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusLumbridge",
+            name = "Lumbridge",
+            description = "Custom name for Lumbridge.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 3
+    )
+    default String replacementPortalNexusLumbridge() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusFalador",
+            name = "Falador",
+            description = "Custom name for Falador.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 4
+    )
+    default String replacementPortalNexusFalador() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusCamelot",
+            name = "Camelot",
+            description = "Custom name for Camelot.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 5
+    )
+    default String replacementPortalNexusCamelot() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusSeersVillage",
+            name = "Seers' Village",
+            description = "Custom name for Seers' Village.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 6
+    )
+    default String replacementPortalNexusSeersVillage() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusKourendCastle",
+            name = "Kourend Castle",
+            description = "Custom name for Kourend Castle.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 7
+    )
+    default String replacementPortalNexusKourendCastle() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusArdougne",
+            name = "Ardougne",
+            description = "Custom name for Ardougne.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 8
+    )
+    default String replacementPortalNexusArdougne() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusCivitasIllaFortis",
+            name = "Civitas illa Fortis",
+            description = "Custom name for Civitas illa Fortis.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 9
+    )
+    default String replacementPortalNexusCivitasIllaFortis() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusWatchtower",
+            name = "Watchtower",
+            description = "Custom name for Watchtower.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 10
+    )
+    default String replacementPortalNexusWatchtower() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusYanille",
+            name = "Yanille",
+            description = "Custom name for Yanille.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 11
+    )
+    default String replacementPortalNexusYanille() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusMarim",
+            name = "Marim (Ape Atoll)",
+            description = "Custom name for Marim (Ape Atoll).",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 12
+    )
+    default String replacementPortalNexusMarim() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusTrollheim",
+            name = "Trollheim",
+            description = "Custom name for Trollheim.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 13
+    )
+    default String replacementPortalNexusTrollheim() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusBoat",
+            name = "Boat",
+            description = "Custom name for Boat.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 14
+    )
+    default String replacementPortalNexusBoat() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusLastBoat",
+            name = "Last Boat",
+            description = "Custom name for Last Boat.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 15
+    )
+    default String replacementPortalNexusLastBoat() {
+        return "";
+    }
+
+    // Ancient Magicks
+    @ConfigItem(
+            keyName = "replacementPortalNexusPaddewwa",
+            name = "Paddewwa (Edgeville Dungeon)",
+            description = "Custom name for Paddewwa (Edgeville Dungeon).",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 16
+    )
+    default String replacementPortalNexusPaddewwa() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusSenntisten",
+            name = "Senntisten (Digsite)",
+            description = "Custom name for Senntisten (Digsite).",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 17
+    )
+    default String replacementPortalNexusSenntisten() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusKharyrll",
+            name = "Kharyrll (Canifis)",
+            description = "Custom name for Kharyrll (Canifis).",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 18
+    )
+    default String replacementPortalNexusKharyrll() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusLassar",
+            name = "Lassar (Ice Mountain)",
+            description = "Custom name for Lassar (Ice Mountain).",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 19
+    )
+    default String replacementPortalNexusLassar() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusDareeyak",
+            name = "Dareeyak (Western Ruins)",
+            description = "Custom name for Dareeyak (Western Ruins).",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 20
+    )
+    default String replacementPortalNexusDareeyak() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusCarrallanger",
+            name = "Carrallanger (Graveyard)",
+            description = "Custom name for Carrallanger (Graveyard of Shadows).",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 21
+    )
+    default String replacementPortalNexusCarrallanger() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusAnnakarl",
+            name = "Annakarl (Demonic Ruins)",
+            description = "Custom name for Annakarl (Demonic Ruins).",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 22
+    )
+    default String replacementPortalNexusAnnakarl() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusGhorrock",
+            name = "Ghorrock (Frozen Waste Plateau)",
+            description = "Custom name for Ghorrock (Frozen Waste Plateau).",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 23
+    )
+    default String replacementPortalNexusGhorrock() {
+        return "";
+    }
+
+    // Lunar spellbook
+    @ConfigItem(
+            keyName = "replacementPortalNexusLunarIsle",
+            name = "Lunar Isle",
+            description = "Custom name for Lunar Isle.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 24
+    )
+    default String replacementPortalNexusLunarIsle() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusOurania",
+            name = "Ourania",
+            description = "Custom name for Ourania.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 25
+    )
+    default String replacementPortalNexusOurania() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusWaterbirth",
+            name = "Waterbirth Island",
+            description = "Custom name for Waterbirth Island.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 26
+    )
+    default String replacementPortalNexusWaterbirth() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusBarbarianOutpost",
+            name = "Barbarian Outpost",
+            description = "Custom name for Barbarian Outpost.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 27
+    )
+    default String replacementPortalNexusBarbarianOutpost() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusPortKhazard",
+            name = "Port Khazard",
+            description = "Custom name for Port Khazard.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 28
+    )
+    default String replacementPortalNexusPortKhazard() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusFishingGuild",
+            name = "Fishing Guild",
+            description = "Custom name for Fishing Guild.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 29
+    )
+    default String replacementPortalNexusFishingGuild() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusCatherby",
+            name = "Catherby",
+            description = "Custom name for Catherby.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 30
+    )
+    default String replacementPortalNexusCatherby() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusIcePlateau",
+            name = "Ice Plateau",
+            description = "Custom name for Ice Plateau.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 31
+    )
+    default String replacementPortalNexusIcePlateau() {
+        return "";
+    }
+
+    // Arceuus spellbook
+    @ConfigItem(
+            keyName = "replacementPortalNexusArceuusLibrary",
+            name = "Arceuus Library",
+            description = "Custom name for Arceuus Library.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 32
+    )
+    default String replacementPortalNexusArceuusLibrary() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusDraynorManor",
+            name = "Draynor Manor",
+            description = "Custom name for Draynor Manor.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 33
+    )
+    default String replacementPortalNexusDraynorManor() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusBattlefront",
+            name = "Battlefront",
+            description = "Custom name for Battlefront.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 34
+    )
+    default String replacementPortalNexusBattlefront() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusMindAltar",
+            name = "Mind Altar",
+            description = "Custom name for Mind Altar.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 35
+    )
+    default String replacementPortalNexusMindAltar() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusRespawn",
+            name = "Respawn",
+            description = "Custom name for Respawn.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 36
+    )
+    default String replacementPortalNexusRespawn() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusSalveGraveyard",
+            name = "Salve Graveyard",
+            description = "Custom name for Salve Graveyard.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 37
+    )
+    default String replacementPortalNexusSalveGraveyard() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusFenkenstrainsCastle",
+            name = "Fenkenstrain's Castle",
+            description = "Custom name for Fenkenstrain's Castle.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 38
+    )
+    default String replacementPortalNexusFenkenstrainsCastle() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusWestArdougne",
+            name = "West Ardougne",
+            description = "Custom name for West Ardougne.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 39
+    )
+    default String replacementPortalNexusWestArdougne() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusHarmonyIsland",
+            name = "Harmony Island",
+            description = "Custom name for Harmony Island.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 40
+    )
+    default String replacementPortalNexusHarmonyIsland() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusForgottenCemetery",
+            name = "The Forgotten Cemetery",
+            description = "Custom name for The Forgotten Cemetery.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 41
+    )
+    default String replacementPortalNexusForgottenCemetery() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusBarrows",
+            name = "Barrows",
+            description = "Custom name for Barrows.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 42
+    )
+    default String replacementPortalNexusBarrows() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusApeAtollDungeon",
+            name = "Ape Atoll Dungeon",
+            description = "Custom name for Ape Atoll Dungeon.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 43
+    )
+    default String replacementPortalNexusApeAtollDungeon() {
+        return "";
+    }
+
+    // Salt destinations
+    @ConfigItem(
+            keyName = "replacementPortalNexusTrollStronghold",
+            name = "Troll Stronghold",
+            description = "Custom name for Troll Stronghold.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 44
+    )
+    default String replacementPortalNexusTrollStronghold() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementPortalNexusWeiss",
+            name = "Weiss",
+            description = "Custom name for Weiss.",
+            section = SECTION_PORTAL_NEXUS,
+            position = POSITION_PORTAL_NEXUS + 45
+    )
+    default String replacementPortalNexusWeiss() {
+        return "";
     }
 
     @ConfigItem(

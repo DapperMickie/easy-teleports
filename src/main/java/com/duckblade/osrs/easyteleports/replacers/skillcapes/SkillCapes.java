@@ -61,6 +61,12 @@ public class SkillCapes implements Replacer
 		replacements.add(new TeleportReplacement("Yanille", config.replacementMaxCapeYanille()));
 		replacements.add(new TeleportReplacement("Prifddinas", config.replacementMaxCapePrifddinas()));
 		replacements.add(new TeleportReplacement("The Pandemonium", config.replacementMaxCapePandemonium()));
+
+		// "Boat" also occurs in "Last Boat" and "Rename Boat".
+		replacements.add(TeleportReplacement.exact("Teleport to a boat (last one)", config.replacementMaxCapeLastBoat()));
+		replacements.add(TeleportReplacement.exact("Last Boat", config.replacementMaxCapeLastBoat()));
+		replacements.add(TeleportReplacement.exact("Teleport to a boat", config.replacementMaxCapeBoat()));
+		replacements.add(TeleportReplacement.exact("Boat", config.replacementMaxCapeBoat()));
 	}
 
 	@Override
