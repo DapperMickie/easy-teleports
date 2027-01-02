@@ -985,6 +985,28 @@ public interface EasyTeleportsConfig extends Config {
         return "";
     }
 
+    @ConfigItem(
+            keyName = "replacementMaxCapeBoat",
+            name = "Boat",
+            description = "Replace 'Boat' on the Max cape and 'Teleport to a boat' on the Sailing cape.",
+            section = SECTION_MAX_CAPE,
+            position = POSITION_MAX_CAPE + 20
+    )
+    default String replacementMaxCapeBoat() {
+        return "";
+    }
+
+    @ConfigItem(
+            keyName = "replacementMaxCapeLastBoat",
+            name = "Last Boat",
+            description = "Replace 'Last Boat' on the Max cape and 'Teleport to a boat (last one)' on the Sailing cape.",
+            section = SECTION_MAX_CAPE,
+            position = POSITION_MAX_CAPE + 21
+    )
+    default String replacementMaxCapeLastBoat() {
+        return "";
+    }
+
     // -- Achievement diary items --
     // Rada's blessing
     @ConfigItem(
