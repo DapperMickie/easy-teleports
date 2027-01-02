@@ -54,6 +54,8 @@ public interface EasyTeleportsConfig extends Config {
 	public static final int POSITION_SAILORS_AMULET = BASE + 38 * STEP;
 	public static final int POSITION_FAIRY_RING = BASE + 39 * STEP;
 
+    public static final int POSITION_WILDERNESS_OBELISK = BASE + 40 * STEP;
+
     // General plugin options
     @ConfigSection(
             name = "Display options",
@@ -2976,5 +2978,90 @@ public interface EasyTeleportsConfig extends Config {
     )
     default String replacementFairyRingDLS() {
         return "<col=05fcfb>Myreque hideout under The Hollows</col>";
+    }
+
+    @ConfigItem(
+            section = SECTION_ENABLE_FLAGS,
+            keyName = "enableWildernessObelisk",
+            name = "Wilderness obelisks",
+            description = "Rename destinations in the Wilderness obelisk selection menu.",
+            position = POSITION_FLAGS + (POSITION_WILDERNESS_OBELISK / STEP)
+    )
+    default boolean enableWildernessObelisk() {
+        return false;
+    }
+
+    @ConfigSection(
+            name = "Wilderness obelisks",
+            description = "Replacement labels for Wilderness obelisk destinations.",
+            position = POSITION_WILDERNESS_OBELISK,
+            closedByDefault = true
+    )
+    String SECTION_WILDERNESS_OBELISK = "sectionWildernessObelisk";
+
+    @ConfigItem(
+            keyName = "replacementObelisk13",
+            name = "Level 13 Wilderness",
+            description = "Replacement label for the level 13 obelisk.",
+            section = SECTION_WILDERNESS_OBELISK,
+            position = POSITION_WILDERNESS_OBELISK + 1
+    )
+    default String replacementObelisk13() {
+        return "<col=184c36>Ferox Enclave SE</col> - Level 13";
+    }
+
+    @ConfigItem(
+            keyName = "replacementObelisk19",
+            name = "Level 19 Wilderness",
+            description = "Replacement label for the level 19 obelisk.",
+            section = SECTION_WILDERNESS_OBELISK,
+            position = POSITION_WILDERNESS_OBELISK + 2
+    )
+    default String replacementObelisk19() {
+        return "<col=47295e>Graveyard of Shadows E</col> - Level 19";
+    }
+
+    @ConfigItem(
+            keyName = "replacementObelisk27",
+            name = "Level 27 Wilderness",
+            description = "Replacement label for the level 27 obelisk.",
+            section = SECTION_WILDERNESS_OBELISK,
+            position = POSITION_WILDERNESS_OBELISK + 3
+    )
+    default String replacementObelisk27() {
+        return "<col=193c66>Wilderness GWD S</col> - Level 27";
+    }
+
+    @ConfigItem(
+            keyName = "replacementObelisk35",
+            name = "Level 35 Wilderness",
+            description = "Replacement label for the level 35 obelisk.",
+            section = SECTION_WILDERNESS_OBELISK,
+            position = POSITION_WILDERNESS_OBELISK + 4
+    )
+    default String replacementObelisk35() {
+        return "<col=782b15>Lava Maze S</col> - Level 35";
+    }
+
+    @ConfigItem(
+            keyName = "replacementObelisk44",
+            name = "Level 44 Wilderness",
+            description = "Replacement label for the level 44 obelisk.",
+            section = SECTION_WILDERNESS_OBELISK,
+            position = POSITION_WILDERNESS_OBELISK + 5
+    )
+    default String replacementObelisk44() {
+        return "<col=782b15>Lava Maze W</col> - Level 44";
+    }
+
+    @ConfigItem(
+            keyName = "replacementObelisk50",
+            name = "Level 50 Wilderness",
+            description = "Replacement label for the level 50 obelisk.",
+            section = SECTION_WILDERNESS_OBELISK,
+            position = POSITION_WILDERNESS_OBELISK + 6
+    )
+    default String replacementObelisk50() {
+        return "<col=562034>Rogues' Castle</col> - Level 50";
     }
 }
